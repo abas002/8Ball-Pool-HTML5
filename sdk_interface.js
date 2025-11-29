@@ -1,1 +1,369 @@
-const SDK_LOG=e=>{if(!SDK_INTERFACE.getDebugLevel())return},SDK_ERROR=e=>{if(!SDK_INTERFACE.getDebugLevel())return},SDK_INTERFACE_SETTINGS={isProd:!0,debugLevel:1,forceMockObject:!0,interstitial:{enabled:!0,initial:!1,preload:250,retry:2e3,timout:250,cooldown:0},rewarded:{enabled:!1,preload:250,retry:2e3,timout:250,reward:!0},externalFiles:["crazygames-sdk-v2.js"],features:{auto_quality:!1,copyright:!0,credits:!0,external_achievements:!1,external_leaderboard:!1,external_mute:!1,external_pause:!1,external_start:!1,forced_mode:!1,leaderboard:!1,multiplayer:!1,multiplayer_local:!0,skip_title:!1,skip_tutorial:!1,revive:!1,rewarded:!1},forced_mode:{},aid:"A1234-5",name:"Crazygames",branding_url:"",branding_image:"logo",show_splash:!1,menuless:!0},SDK_INTERFACE_CUSTOM_SETTINGS={useBanner:!1,lastRefresh:0,interval:90,remainingBanners:60,skipFirstInterstitial:!0,elementId:"banner-container",bannerConfig:{portrait:{show:!0,align:"bottom",width:"100%",height:"60",getPixel(){return`${this.height}px`},getDimensions(){return{width:this.width,height:this.getPixel()}}},landscape:{show:!0,align:"bottom",width:"100%",height:"60",getPixel(){return`${this.height}px`},getDimensions(){return{width:this.width,height:this.getPixel()}}}},margin:"1px"},SDK_INTERFACE_OVERRIDES={famobi:{showInterstitialAd:function(e,t){let n={};return"object"==typeof e?n=e:(n.callback="function"==typeof e?e:"function"==typeof t?t:void 0,n.eventId="string"==typeof e?e:"string"==typeof t?t:void 0),SDK_LOG(),"function"==typeof n.callback&&n.callback(),Promise.resolve()}},famobi_analytics:{trackEvent:function(e,t){return SDK_LOG(0),new Promise((function(n,i){switch(e){case"EVENT_LEVELSUCCESS":case"EVENT_LEVELFAIL":window.CrazyGames.SDK.game.gameplayStop(),SDK_BANNER&&SDK_BANNER.hide(),t.reason;break;case"EVENT_LEVELRESTART":case"EVENT_LEVELSTART":return window.CrazyGames.SDK.game.gameplayStart(),SDK_BANNER?.show?.(),famobi.showAd((function(){n()}));break;case"EVENT_PAUSE":window.CrazyGames.SDK.game.gameplayStop();break;case"EVENT_RESUME":window.CrazyGames.SDK.game.gameplayStart();break;default:}return n(e,t)}))}}},SDK_INTERFACE_PRELOAD_AD=function(e){return new Promise((function(e,t){e()}))},SDK_INTERFACE_SHOW_AD=function(){return new Promise((function(e,t){if(SDK_INTERFACE_CUSTOM_SETTINGS.skipFirstInterstitial)return SDK_INTERFACE_CUSTOM_SETTINGS.skipFirstInterstitial=!1,void e();SDK_LOG();const n={adStarted:()=>{SDK_LOG()},adFinished:()=>{SDK_LOG(),e()},adError:t=>{SDK_LOG(),e()}};window.CrazyGames.SDK.ad.requestAd("midgame",n)}))},SDK_INTERFACE_REWARDED_AD=function(){return new Promise((function(e,t){SDK_LOG();const n={adStarted:()=>{SDK_LOG()},adFinished:()=>{SDK_LOG(),e(!0)},adError:t=>{SDK_LOG(),SDK_INTERFACE.getDebugLevel(),e(!1)}};window.CrazyGames.SDK.ad.requestAd("rewarded",n)}))};var SDK_BANNER=null;const SDK_INTERFACE_BANNER=function(){let e=SDK_INTERFACE_CUSTOM_SETTINGS.bannerConfig[famobi.getOrientation()],t=function(e="bottom"){switch(e){case"top":return["center","flex-start"];default:case"bottom":return["center","flex-end"];case"left":return["flex-start","center"];case"right":return["flex-end","center"]}}(e.align);const n=document.createElement("div");n.style.cssText=`\n\t\tposition: absolute;\n\t\ttop: 0px;\n\t\tleft: 0px;\n\t\twidth: 100%;\n\t\theight: 100%;\n\t\tz-index: 1;\n\n\t\tpointer-events: none;\n\n\t\tdisplay: flex;\n\t\tjustify-content: ${t[0]};\n\t\talign-items: ${t[1]};\n\t`,document.body.appendChild(n);let i=e.getDimensions();const a=document.createElement("div");a.style.cssText=`\n\t\twidth: ${i.width};\n\t\theight: ${i.height};\n\n\t\tmargin: ${SDK_INTERFACE_CUSTOM_SETTINGS.margin};\n\n\t\tdisplay: flex;\n\t\tjustify-content: ${t[0]};\n\t\talign-items: ${t[1]};\n\t`,a.id=SDK_INTERFACE_CUSTOM_SETTINGS.elementId||"banner-container",n.appendChild(a),this.banner=a,this.overlay=n,this.wasRequested=!1,this.visible=!1,SDK_LOG(),this.onOrientationChange=()=>{this.visible&&(this.hide(),this.show())},setInterval((()=>{SDK_INTERFACE_BANNER_AD(!1)}),6e4),this.show=function(){if(this.wasRequested&&SDK_INTERFACE_CUSTOM_SETTINGS.useBanner){SDK_INTERFACE_CUSTOM_SETTINGS.bannerConfig[famobi.getOrientation()].show&&setTimeout((()=>{window.famobi?.adapters&&famobi.setOffsets(0,0,60,0),this.visible=!0,this.overlay.style.display="flex",this.banner.style.display="flex"}),1e3)}},this.hide=function(){window.famobi?.adapters&&famobi.setOffsets(0,0,0,0),this.banner.style.display="none",this.visible=!1}},SDK_INTERFACE_BANNER_AD=function(e=!0){return new Promise((function(t,n){let i=!0;if(SDK_INTERFACE_CUSTOM_SETTINGS.useBanner||(i=!1),Date.now()/1e3-SDK_INTERFACE_CUSTOM_SETTINGS.lastRefresh<SDK_INTERFACE_CUSTOM_SETTINGS.interval&&(SDK_LOG(),i=!1),SDK_INTERFACE_CUSTOM_SETTINGS.remainingBanners<=0&&(SDK_LOG(),i=!1),!i)return SDK_LOG(),void t();SDK_INTERFACE_CUSTOM_SETTINGS.remainingBanners--,SDK_INTERFACE_CUSTOM_SETTINGS.lastRefresh=Date.now()/1e3,SDK_BANNER=SDK_BANNER||new SDK_INTERFACE_BANNER,window.CrazyGames.SDK.banner.requestResponsiveBanner(SDK_INTERFACE_CUSTOM_SETTINGS.elementId||"banner-container",((i,a)=>{i?(SDK_LOG(),n()):(SDK_LOG(),null!=SDK_BANNER&&(SDK_BANNER.wasRequested=!0,e&&SDK_BANNER.hide()),t())}))}))},SDK_INTERFACE_MOCK_OBJECT=function(){return new Promise((function(e,t){e()}))},SDK_INTERFACE_INIT=function(){return new Promise((function(e,t){SDK_LOG();let n=!1,i=()=>{n||(SDK_LOG(),e(),n=!0)};setTimeout(i,5e3),SDK_INTERFACE_BANNER_AD().then((()=>{window.addEventListener("resize",(()=>{null!=SDK_BANNER&&SDK_BANNER.onOrientationChange()})),i()}),(()=>{SDK_LOG(),i()}))}))};SDK_INTERFACE.init(SDK_INTERFACE_SETTINGS);
+const SDK_LOG = e => {
+    if (!SDK_INTERFACE.getDebugLevel()) return;
+};
+
+const SDK_ERROR = e => {
+    if (!SDK_INTERFACE.getDebugLevel()) return;
+};
+
+const SDK_INTERFACE_SETTINGS = {
+    isProd: true,
+    debugLevel: 1,
+    forceMockObject: true,
+    interstitial: {
+        enabled: true,
+        initial: false,
+        preload: 250,
+        retry: 2000,
+        timout: 250,
+        cooldown: 0
+    },
+    rewarded: {
+        enabled: false,
+        preload: 250,
+        retry: 2000,
+        timout: 250,
+        reward: true
+    },
+    externalFiles: ["crazygames-sdk-v2.js"],
+    features: {
+        auto_quality: false,
+        copyright: true,
+        credits: true,
+        external_achievements: false,
+        external_leaderboard: false,
+        external_mute: false,
+        external_pause: false,
+        external_start: false,
+        forced_mode: false,
+        leaderboard: false,
+        multiplayer: false,
+        multiplayer_local: true,
+        skip_title: false,
+        skip_tutorial: false,
+        revive: false,
+        rewarded: false
+    },
+    forced_mode: {},
+    aid: "A1234-5",
+    name: "Crazygames",
+    branding_url: "",
+    branding_image: "logo",
+    show_splash: false,
+    menuless: true
+};
+
+const SDK_INTERFACE_CUSTOM_SETTINGS = {
+    useBanner: false,
+    lastRefresh: 0,
+    interval: 90,
+    remainingBanners: 60,
+    skipFirstInterstitial: true,
+    elementId: "banner-container",
+    bannerConfig: {
+        portrait: {
+            show: true,
+            align: "bottom",
+            width: "100%",
+            height: "60",
+            getPixel() {
+                return `${this.height}px`;
+            },
+            getDimensions() {
+                return {
+                    width: this.width,
+                    height: this.getPixel()
+                };
+            }
+        },
+        landscape: {
+            show: true,
+            align: "bottom",
+            width: "100%",
+            height: "60",
+            getPixel() {
+                return `${this.height}px`;
+            },
+            getDimensions() {
+                return {
+                    width: this.width,
+                    height: this.getPixel()
+                };
+            }
+        }
+    },
+    margin: "1px"
+};
+
+const SDK_INTERFACE_OVERRIDES = {
+    famobi: {
+        showInterstitialAd: function(e, t) {
+            let n = {};
+            if ("object" == typeof e) {
+                n = e;
+            } else {
+                n.callback = "function" == typeof e ? e : "function" == typeof t ? t : void 0;
+                n.eventId = "string" == typeof e ? e : "string" == typeof t ? t : void 0;
+            }
+            SDK_LOG();
+            if ("function" == typeof n.callback) {
+                n.callback();
+            }
+            return Promise.resolve();
+        }
+    },
+    famobi_analytics: {
+        trackEvent: function(e, t) {
+            return SDK_LOG(0), new Promise((function(n, i) {
+                switch (e) {
+                    case "EVENT_LEVELSUCCESS":
+                    case "EVENT_LEVELFAIL":
+                        window.CrazyGames.SDK.game.gameplayStop();
+                        if (SDK_BANNER) {
+                            SDK_BANNER.hide();
+                        }
+                        t.reason;
+                        break;
+                    case "EVENT_LEVELRESTART":
+                    case "EVENT_LEVELSTART":
+                        window.CrazyGames.SDK.game.gameplayStart();
+                        if (SDK_BANNER) {
+                            SDK_BANNER.show?.();
+                        }
+                        famobi.showAd((function() {
+                            n();
+                        }));
+                        return;
+                    case "EVENT_PAUSE":
+                        window.CrazyGames.SDK.game.gameplayStop();
+                        break;
+                    case "EVENT_RESUME":
+                        window.CrazyGames.SDK.game.gameplayStart();
+                        break;
+                    default:
+                }
+                return n(e, t);
+            }));
+        }
+    }
+};
+
+const SDK_INTERFACE_PRELOAD_AD = function(e) {
+    return new Promise((function(e, t) {
+        e();
+    }));
+};
+
+const SDK_INTERFACE_SHOW_AD = function() {
+    return new Promise((function(e, t) {
+        if (SDK_INTERFACE_CUSTOM_SETTINGS.skipFirstInterstitial) {
+            SDK_INTERFACE_CUSTOM_SETTINGS.skipFirstInterstitial = false;
+            return void e();
+        }
+        SDK_LOG();
+        const n = {
+            adStarted: () => {
+                SDK_LOG();
+            },
+            adFinished: () => {
+                SDK_LOG();
+                e();
+            },
+            adError: t => {
+                SDK_LOG();
+                e();
+            }
+        };
+        window.CrazyGames.SDK.ad.requestAd("midgame", n);
+    }));
+};
+
+const SDK_INTERFACE_REWARDED_AD = function() {
+    return new Promise((function(e, t) {
+        SDK_LOG();
+        const n = {
+            adStarted: () => {
+                SDK_LOG();
+            },
+            adFinished: () => {
+                SDK_LOG();
+                e(true);
+            },
+            adError: t => {
+                SDK_LOG();
+                SDK_INTERFACE.getDebugLevel();
+                e(false);
+            }
+        };
+        window.CrazyGames.SDK.ad.requestAd("rewarded", n);
+    }));
+};
+
+var SDK_BANNER = null;
+
+const SDK_INTERFACE_BANNER = function() {
+    let e = SDK_INTERFACE_CUSTOM_SETTINGS.bannerConfig[famobi.getOrientation()];
+    let t = function(e = "bottom") {
+        switch (e) {
+            case "top":
+                return ["center", "flex-start"];
+            default:
+            case "bottom":
+                return ["center", "flex-end"];
+            case "left":
+                return ["flex-start", "center"];
+            case "right":
+                return ["flex-end", "center"];
+        }
+    }(e.align);
+
+    const n = document.createElement("div");
+    n.style.cssText = `
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+
+        pointer-events: none;
+
+        display: flex;
+        justify-content: ${t[0]};
+        align-items: ${t[1]};
+    `;
+    document.body.appendChild(n);
+
+    let i = e.getDimensions();
+    const a = document.createElement("div");
+    a.style.cssText = `
+        width: ${i.width};
+        height: ${i.height};
+
+        margin: ${SDK_INTERFACE_CUSTOM_SETTINGS.margin};
+
+        display: flex;
+        justify-content: ${t[0]};
+        align-items: ${t[1]};
+    `;
+    a.id = SDK_INTERFACE_CUSTOM_SETTINGS.elementId || "banner-container";
+    n.appendChild(a);
+
+    this.banner = a;
+    this.overlay = n;
+    this.wasRequested = false;
+    this.visible = false;
+
+    SDK_LOG();
+
+    this.onOrientationChange = () => {
+        if (this.visible) {
+            this.hide();
+            this.show();
+        }
+    };
+
+    setInterval((() => {
+        SDK_INTERFACE_BANNER_AD(false);
+    }), 60000);
+
+    this.show = function() {
+        if (this.wasRequested && SDK_INTERFACE_CUSTOM_SETTINGS.useBanner) {
+            if (SDK_INTERFACE_CUSTOM_SETTINGS.bannerConfig[famobi.getOrientation()].show) {
+                setTimeout((() => {
+                    if (window.famobi?.adapters) {
+                        famobi.setOffsets(0, 0, 60, 0);
+                    }
+                    this.visible = true;
+                    this.overlay.style.display = "flex";
+                    this.banner.style.display = "flex";
+                }), 1000);
+            }
+        }
+    };
+
+    this.hide = function() {
+        if (window.famobi?.adapters) {
+            famobi.setOffsets(0, 0, 0, 0);
+        }
+        this.banner.style.display = "none";
+        this.visible = false;
+    };
+};
+
+const SDK_INTERFACE_BANNER_AD = function(e = true) {
+    return new Promise((function(t, n) {
+        let i = true;
+        if (!SDK_INTERFACE_CUSTOM_SETTINGS.useBanner) {
+            i = false;
+        }
+        if (Date.now() / 1000 - SDK_INTERFACE_CUSTOM_SETTINGS.lastRefresh < SDK_INTERFACE_CUSTOM_SETTINGS.interval) {
+            SDK_LOG();
+            i = false;
+        }
+        if (SDK_INTERFACE_CUSTOM_SETTINGS.remainingBanners <= 0) {
+            SDK_LOG();
+            i = false;
+        }
+        if (!i) {
+            SDK_LOG();
+            return void t();
+        }
+
+        SDK_INTERFACE_CUSTOM_SETTINGS.remainingBanners--;
+        SDK_INTERFACE_CUSTOM_SETTINGS.lastRefresh = Date.now() / 1000;
+        SDK_BANNER = SDK_BANNER || new SDK_INTERFACE_BANNER;
+
+        window.CrazyGames.SDK.banner.requestResponsiveBanner(
+            SDK_INTERFACE_CUSTOM_SETTINGS.elementId || "banner-container",
+            ((i, a) => {
+                if (i) {
+                    SDK_LOG();
+                    n();
+                } else {
+                    SDK_LOG();
+                    if (null != SDK_BANNER) {
+                        SDK_BANNER.wasRequested = true;
+                        if (e) {
+                            SDK_BANNER.hide();
+                        }
+                    }
+                    t();
+                }
+            }))
+    }));
+};
+
+const SDK_INTERFACE_MOCK_OBJECT = function() {
+    return new Promise((function(e, t) {
+        e();
+    }));
+};
+
+const SDK_INTERFACE_INIT = function() {
+    return new Promise((function(e, t) {
+        SDK_LOG();
+        let n = false;
+        let i = () => {
+            if (!n) {
+                SDK_LOG();
+                e();
+                n = true;
+            }
+        };
+        setTimeout(i, 5000);
+        SDK_INTERFACE_BANNER_AD().then((() => {
+            window.addEventListener("resize", (() => {
+                if (null != SDK_BANNER) {
+                    SDK_BANNER.onOrientationChange();
+                }
+            }));
+            i();
+        }), (() => {
+            SDK_LOG();
+            i();
+        }));
+    }));
+};
+
+SDK_INTERFACE.init(SDK_INTERFACE_SETTINGS);
